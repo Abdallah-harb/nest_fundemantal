@@ -2,39 +2,65 @@ import {
   Body,
   Controller,
   Delete,
-  Get,
+  Get, NotFoundException,
   Param,
   ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
-
+import { v4 as uuid } from 'uuid';
 import { CreateUserDto } from './dto/create-user-dto/create-user-dto';
 import { UpdateUserDto } from './dto/update-user.dto/update-user.dto';
+import { UserEntity } from './user-entity/user-entity';
+import { response } from 'express';
 
 @Controller('users')
 export class UsersController {
+  private users: UserEntity[] = [];
   @Get()
   findAll() {
-    return 'This action returns all users';
+    return this.users;
   }
   @Post()
   create(@Body() body: CreateUserDto) {
-    return body;
+    const user = {
+      id: uuid(),
+      ...body,
+    };
+
+    this.users.push(user);
+    return { message: 'user created successfully', data: user };
   }
+
   @Get(':id')
-  findOne(@Param('id') id: number) {
-    return 'This action returns a user by id is : ' + id;
+  findOne(@Param('id') id: string) {
+    const user = this.users.find((user) => user.id === id);
+    if (!user) {
+      throw new NotFoundException('User Not Found');
+    }
+    return user;
   }
+
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateUserDto,
-  ): any {
-    return { message: 'user id is updated is : ' + id, data: body };
+  update(@Param('id') id: string, @Body() body: UpdateUserDto): any {
+    const user = this.users.find((user) => user.id === id);
+    if (!user) {
+      throw new NotFoundException('User Not Found');
+    }
+    Object.assign(user, body);
+    return {
+      message: 'User updated successfully',
+      data: user,
+    };
   }
+
   @Delete(':id')
-  deleteUser(@Param('id', ParseIntPipe) id: number) {
-    return 'user deleted is ' + id;
+  remove(@Param('id') id: string) {
+    const userIndex = this.users.findIndex((user) => user.id === id);
+    if (userIndex === -1) {
+      throw new NotFoundException('User Not Found');
+    }
+    this.users.splice(userIndex, 1);
+    return { message: 'User deleted successfully' };
   }
 }

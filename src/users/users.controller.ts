@@ -2,9 +2,10 @@ import {
   Body,
   Controller,
   Delete,
-  Get, NotFoundException,
+  Get,
+  NotFoundException,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -12,7 +13,6 @@ import { v4 as uuid } from 'uuid';
 import { CreateUserDto } from './dto/create-user-dto/create-user-dto';
 import { UpdateUserDto } from './dto/update-user.dto/update-user.dto';
 import { UserEntity } from './user-entity/user-entity';
-import { response } from 'express';
 
 @Controller('users')
 export class UsersController {
@@ -33,7 +33,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     const user = this.users.find((user) => user.id === id);
     if (!user) {
       throw new NotFoundException('User Not Found');
@@ -42,7 +42,10 @@ export class UsersController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: UpdateUserDto): any {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateUserDto,
+  ): any {
     const user = this.users.find((user) => user.id === id);
     if (!user) {
       throw new NotFoundException('User Not Found');
@@ -55,7 +58,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     const userIndex = this.users.findIndex((user) => user.id === id);
     if (userIndex === -1) {
       throw new NotFoundException('User Not Found');

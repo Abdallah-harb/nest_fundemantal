@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  ValidationPipe,
 } from '@nestjs/common';
 import { v4 as uuid } from 'uuid';
 import { CreateUserDto } from './dto/create-user-dto/create-user-dto';
@@ -22,7 +23,7 @@ export class UsersController {
     return this.users;
   }
   @Post()
-  create(@Body() body: CreateUserDto) {
+  create(@Body(ValidationPipe) body: CreateUserDto) {
     const user = {
       id: uuid(),
       ...body,
@@ -44,7 +45,7 @@ export class UsersController {
   @Put(':id')
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: UpdateUserDto,
+    @Body(ValidationPipe) body: UpdateUserDto,
   ): any {
     const user = this.users.find((user) => user.id === id);
     if (!user) {

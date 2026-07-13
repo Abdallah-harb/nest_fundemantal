@@ -1,0 +1,12 @@
+name: first work flow
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  example-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: print welcome message
+        run: echo " welcome to first work-flow ci/cd "

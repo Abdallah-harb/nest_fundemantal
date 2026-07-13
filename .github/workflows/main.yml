@@ -10,3 +10,7 @@ jobs:
     steps:
       - name: print welcome message
         run: echo " welcome to first work-flow ci/cd "
+      - name: checkout
+        uses: actions/checkout@v7.0.0
+      - name: all files
+        uses: ls -la

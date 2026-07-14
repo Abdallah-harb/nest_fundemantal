@@ -1,4 +1,4 @@
-name: review push request from branch to dev , master
+name: review push request from branch  dev , master
 on:
   push:
     branches:

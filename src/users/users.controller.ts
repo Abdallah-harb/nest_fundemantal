@@ -22,6 +22,7 @@ export class UsersController {
   findAll() {
     return this.users;
   }
+
   @Post()
   create(@Body(ValidationPipe) body: CreateUserDto) {
     const user = {

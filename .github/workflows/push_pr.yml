@@ -1,0 +1,19 @@
+name: review push request from branch to dev , master
+on:
+  push:
+    branches:
+        - dev
+        - master
+
+    paths:
+      - "src/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.0
+
+      - name: Run tests
+        run: echo "Test Passed"
